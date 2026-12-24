@@ -1793,7 +1793,7 @@
       const bC = document.getElementById('btn-tier-C');
       if (bC) bC.textContent = 'C (' + counts.C + ')';
       const bD = document.getElementById('btn-tier-D');
-      if (bD) bD.textContent = 'D 기피 (' + counts.D + ')';
+      if (bD) bD.textContent = 'D 유의 (' + counts.D + ')';
 
 
       const cardGod = document.getElementById('card-count-GOD');
@@ -1875,7 +1875,7 @@
           r: isUpcoming ? '-' : (idx + 1),
           n: name,
           l: r[1] || '',
-          reg: (r[0] || '').replace(/권$/, '').trim(),
+          reg: ((r[0] || '').trim().replace(/권$/, '') + ((r[0] || '').trim() ? '권' : '')),
           s: score,
           t: tier,
           course: isUpcoming ? null : parseFloat(parseFloat(r[8] || 9.0).toFixed(1)),
@@ -1961,7 +1961,7 @@
     function renderContent() {
       const filtered = allCourses.filter(c => {
         const matchTier = currentTier === 'ALL' || c.t === currentTier;
-        const matchRegion = currentRegion === 'ALL' || c.reg === currentRegion;
+        const matchRegion = currentRegion === 'ALL' || (c.reg || '').replace(/권$/, '').trim() === (currentRegion || '').replace(/권$/, '').trim();
         const matchSearch = c.n.toLowerCase().includes(searchQuery.toLowerCase()) || 
                             c.l.toLowerCase().includes(searchQuery.toLowerCase());
         return matchTier && matchRegion && matchSearch;
@@ -2078,6 +2078,12 @@
       lastFilteredList = list || [];
       const tbody = document.getElementById('golfTableBody');
       if (list.length === 0) {
+        const pagInfo = document.getElementById('tablePaginationInfo');
+        const btnMore = document.getElementById('btnLoadMoreRows');
+        const btnAll = document.getElementById('btnShowAllRows');
+        if (pagInfo) pagInfo.textContent = '표시할 골프장이 없습니다.';
+        if (btnMore) btnMore.classList.add('hidden');
+        if (btnAll) btnAll.classList.add('hidden');
         tbody.innerHTML = '<tr><td colspan="5" class="text-center py-12 text-slate-500 font-medium">검색 조건에 맞는 골프장이 없습니다.</td></tr>';
         return;
       }
